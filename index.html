@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amigo Secreto de Colores</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(145deg,#fff0f5,#f3eaff);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  color: #382b45;
+}
+.card {
+  width: 100%;
+  max-width: 420px;
+  background: white;
+  padding: 30px 23px;
+  border-radius: 24px;
+  text-align: center;
+  box-shadow: 0 12px 35px #59416b22;
+}
+h1 { color: #814c91; margin-bottom: 10px; }
+p { line-height: 1.5; color: #665b6c; }
+input {
+  width: 100%;
+  padding: 15px;
+  border: 1px solid #d9cce0;
+  border-radius: 12px;
+  font-size: 17px;
+  margin: 15px 0;
+  text-align: center;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 12px;
+  background: #814c91;
+  color: white;
+  font-size: 17px;
+  font-weight: bold;
+}
+button:disabled { opacity: .6; }
+#resultado {
+  margin-top: 22px;
+  font-size: 25px;
+  font-weight: bold;
+}
+.nota { font-size: 13px; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div style="font-size:45px">🎁</div>
+  <h1>Amigo Secreto de Colores</h1>
+  <p>¡Llegó el momento de descubrir tu color secreto!</p>
+  <p>Escribe el código que recibiste personalmente.</p>
+
+  <input id="codigo" type="text" placeholder="Tu código secreto"
+         autocomplete="off">
+  <button id="boton" onclick="elegirColor()">Descubrir mi color</button>
+
+  <div id="resultado" aria-live="polite"></div>
+  <p class="nota">Cada código puede utilizarse una sola vez. 🤫</p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://vzzrpsbluuugsnqivkzf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_L4dLCtMo27N0V3BoMSz1VQ_sSZQstuO";
+
+const cliente = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+async function elegirColor() {
+  const codigo = document.getElementById("codigo").value.trim();
+  const boton = document.getElementById("boton");
+  const resultado = document.getElementById("resultado");
+
+  if (!codigo) {
+    resultado.textContent = "Por favor, escribe tu código.";
+    return;
+  }
+
+  boton.disabled = true;
+  boton.textContent = "Buscando tu color...";
+  resultado.textContent = "";
+
+  try {
+    const { data, error } = await cliente.rpc("elegir_color", {
+      codigo: codigo
+    });
+
+    if (error) throw error;
+
+    if (!data) throw new Error("Sin resultado");
+
+    resultado.textContent = "¡Tu color es " + data + "! 🎉";
+    resultado.style.color = "#814c91";
+    document.getElementById("codigo").disabled = true;
+    boton.style.display = "none";
+
+  } catch (error) {
+    resultado.textContent =
+      "El código no es válido o ya fue utilizado. Revisa e intenta nuevamente.";
+    resultado.style.color = "#b33b55";
+    boton.disabled = false;
+    boton.textContent = "Descubrir mi color";
+  }
+}
+</script>
+</body>
+</html>
